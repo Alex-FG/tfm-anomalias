@@ -1,16 +1,16 @@
 # Fuentes y versiones de los datos. Rellenar commit, fecha y sumas de comprobación en la etapa 2.
 nab:
   fuente: https://github.com/numenta/NAB
-  commit: ea702d75cc            # consultado el 2026-11-05; confirmar al descargar
+  commit: ea702d75cc2258d9d7dd35ca8e5e2539d71f3140
   series: 19                    # 17 de realAWSCloudwatch más cpu_utilization_asg_misconfiguration y ec2_request_latency_system_failure
   etiquetas: labels/combined_windows.json
-  descargado: null
+  descargado: 2026-11-05
 smd:
   fuente: https://github.com/NetManAIOps/OmniAnomaly
-  commit: 7fb0e0acf8            # consultado el 2026-11-05; confirmar al descargar
+  commit: 7fb0e0acf89ea49908896bcc9f9e80fcfff6baf4
   servidores: 28
   metricas: 38
-  descargado: null
+  descargado: 2026-11-05
 yahoo:
   fuente: https://huggingface.co/datasets/YahooResearch/ydata-labeled-time-series-anomalies-v1_0
   commit: 02e73028fe7a5fe9253585115bcbace6acbc2db5

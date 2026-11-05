@@ -1,1 +1,1 @@
-"""Paquete del TFM: comparativa de detectores de anomalías no supervisados."""
+"""Paquete del TFM: comparativa de detectores de anomalias no supervisados."""

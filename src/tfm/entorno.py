@@ -1,8 +1,8 @@
-"""Configuración del entorno de ejecución: hilos y registro de versiones.
+"""Configuracion del entorno de ejecucion: hilos y registro de versiones.
 
 `fijar_un_hilo` debe llamarse antes de importar numpy, scikit-learn o TensorFlow,
-porque esas librerías leen las variables al cargarse. La medición de coste del
-protocolo exige un único hilo de CPU.
+porque esas librerias leen las variables al cargarse. La medicion de coste del
+protocolo exige un unico hilo de CPU.
 """
 import os
 import platform
@@ -25,7 +25,7 @@ def fijar_un_hilo() -> None:
 
 
 def versiones() -> dict:
-    """Versiones de Python y de las librerías que intervienen en los resultados."""
+    """Versiones de Python y de las librerias que intervienen en los resultados."""
     from importlib import metadata
 
     paquetes = ["numpy", "pandas", "scipy", "scikit-learn", "pyod", "isotree",
