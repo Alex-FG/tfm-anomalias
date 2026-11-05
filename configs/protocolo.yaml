@@ -1,0 +1,89 @@
+# Parámetros del protocolo del capítulo 4. Se fijan antes de ejecutar y cambian solo
+# con una entrada en desviaciones.md. Versión del documento: TFM_Entrega2_..._v05.
+version: protocolo-v1-borrador
+
+semillas:
+  generacion_anomalias: 20260101   # provisional; se fija definitivamente en la etapa 5
+  repeticiones: [11, 22, 33, 44, 55]
+
+particiones:            # fracciones cronológicas (entrenamiento, validación, prueba)
+  nab:   [0.30, 0.20, 0.50]
+  yahoo: [0.30, 0.20, 0.50]
+  smd:                          # se respeta la división original del conjunto
+    entrenamiento_original: [0.80, 0.20]   # 80 % entrenamiento y 20 % final como validación
+    prueba: original
+
+muestras_por_dia: {nab: 288, yahoo: 24, smd: 1440}
+w_eval: {nab: 64, yahoo: 32, smd: 32}
+rejilla_ventana: {nab: [16, 32, 64], yahoo: [8, 16, 32], smd: [8, 16, 32]}
+
+preprocesamiento:
+  imputacion_max_huecos: 5      # última observación; huecos mayores no se imputan
+  escalado: robusto             # mediana e IQR del entrenamiento; IQR nulo -> escala 1
+  contexto_ventana: causal      # la ventana termina en el instante evaluado
+
+linea_base:
+  factor_mad: 1.4826
+  factor_dam: 1.2533            # respaldo si MAD = 0; si también es nula, escala 1
+
+umbral:
+  falsas_alertas_por_dia: 1
+  sensibilidad: 5
+
+hiperparametros:
+  n_configuraciones: 12
+  copias_validacion_por_tipo_y_serie: 5
+  isolation_forest: {n_estimators: [100, 300], max_samples: [128, 256]}
+  extended_isolation_forest: {ndim: [2, 4], ntrees: [100, 300]}
+  knn: {k: [5, 10, 20, 50]}
+  lof: {k: [10, 20, 50, 100], novelty: true}
+  ocsvm: {nu: [0.01, 0.05], gamma: [gamma0_div_10, gamma0]}
+  pca: {varianza_retenida: [0.50, 0.75, 0.90, 0.99]}
+  autoencoder:
+    dim_latente: [8, 16]
+    tasa_aprendizaje: [1.0e-3, 1.0e-4]
+    arquitectura: [m, 64, dim_latente, 64, m]
+    fraccion_parada_temprana: 0.10   # 10 % final del entrenamiento, sin etiquetas
+    paciencia: 10
+    max_epocas: 100
+  limites: {max_ventanas_referencia_knn_lof: 20000, max_ventanas_ocsvm: 10000}
+
+anomalias_sinteticas:
+  por_tipo_y_serie: 20
+  sigma_loc_muestras: dos_veces_w_eval
+  impacto_sigma: 4              # sensibilidad en 3 y 5
+  separacion_minima: w_eval
+  smd_metricas_afectadas: [1, 3]   # elegidas al azar entre las que varían en la prueba
+  tipos:                           # duraciones en muestras; amplitudes en sigma_loc; signo aleatorio
+    pico_abrupto:        {duracion: [1, 3], amplitud: [4, 8], signo: aleatorio}
+    degradacion_gradual: {rampa: [30, 120], meseta: mitad_rampa, amplitud_max: [5, 8]}
+    fallo_sostenido:     {duracion: [30, 240], amplitud: [4, 8], signo: aleatorio, mitad_congelada: true}
+
+clasificacion_real:               # Tabla 8 del capítulo 4
+  contexto_muestras: 60
+  pico_abrupto:        {duracion_max: 5, desviacion_min: 3, retorno_mediana_max: 1.5, muestras_retorno: 5}
+  degradacion_gradual: {duracion_min: 15, t50_min_fraccion: 0.3, spearman_min: 0.6}
+  fallo_sostenido:
+    duracion_min: 15
+    abrupto: {t50_max_muestras: 2, desviacion_min: 3, persistencia_min: 0.8}
+    congelada: {ventana_std: 5, std_max_mad: 0.1, persistencia_min: 0.8}   # se comprueba antes que la degradación
+  kappa_minimo: 0.6                # estrictamente superior (kappa > 0,6)
+  fraccion_revision_manual: 0.30
+  minimo_revision_manual: 30
+
+estadistica:
+  alfa: 0.05
+  margen_equivalencia: 0.05     # sensibilidad en 0.02 y 0.10
+  rho_series_correlacionadas: 0.8
+  replicas_remuestreo: 1000
+
+coste:
+  hilos: 1
+  repeticiones_medicion: 5
+
+regla_decision:                    # se aplica en la tercera entrega; se fija aquí antes de ver resultados
+  limites_por_metrica: {inferencia_ms_ventana: 1, entrenamiento_s: 60, modelo_mb: 5, memoria_proceso_mb: 512}
+  sensibilidad_limites: [0.5, 2]
+  sensibilidad_margen: [0.02, 0.10]
+  validacion_cruzada_particiones: 5
+  estabilidad: {perfiles_minimos: 0.80, particiones_iguales: 4}

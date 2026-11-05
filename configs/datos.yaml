@@ -1,0 +1,24 @@
+# Fuentes y versiones de los datos. Rellenar commit, fecha y sumas de comprobación en la etapa 2.
+nab:
+  fuente: https://github.com/numenta/NAB
+  commit: ea702d75cc            # consultado el 2026-11-05; confirmar al descargar
+  series: 19                    # 17 de realAWSCloudwatch más cpu_utilization_asg_misconfiguration y ec2_request_latency_system_failure
+  etiquetas: labels/combined_windows.json
+  descargado: null
+smd:
+  fuente: https://github.com/NetManAIOps/OmniAnomaly
+  commit: 7fb0e0acf8            # consultado el 2026-11-05; confirmar al descargar
+  servidores: 28
+  metricas: 38
+  descargado: null
+yahoo:
+  fuente: https://huggingface.co/datasets/YahooResearch/ydata-labeled-time-series-anomalies-v1_0
+  commit: 02e73028fe7a5fe9253585115bcbace6acbc2db5
+  descargado: 2026-11-05
+  series: {A1: 67, A3: 100, A4: 100}   # A2 no se usa; se ignoran A3Benchmark_all.csv y A4Benchmark_all.csv
+  columnas:
+    A1: {tiempo: timestamp, valor: value, etiqueta: [is_anomaly]}
+    A3: {tiempo: timestamps, valor: value, etiqueta: [anomaly]}
+    A4: {tiempo: timestamps, valor: value, etiqueta: [anomaly, changepoint]}   # unión (D17)
+  usar_solo_valor: true          # trend, noise y seasonality* delatan la generación: fuga de información
+  muestreo_horas: 1

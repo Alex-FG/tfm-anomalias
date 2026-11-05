@@ -1,0 +1,30 @@
+# Datos y derivados: la licencia de Yahoo prohíbe redistribuirlos (términos 2.1 y 2.11)
+data/
+datasets/
+results/raw/
+results/scores/
+*.npy
+*.npz
+*.parquet
+*.pkl
+*.joblib
+*.keras
+*.h5
+
+# Rutas locales
+configs/rutas.local.yaml
+
+# Python y herramientas
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+*.egg-info/
+.venv/
+
+# Documentos del TFM: no se suben antes de la entrega formal
+*.docx
+*.doc
+*.pdf
+*.ppt
+*.pptx

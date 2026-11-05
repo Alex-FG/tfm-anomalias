@@ -1,0 +1,6 @@
+# Copiar a configs/rutas.local.yaml (no versionado) y ajustar.
+raiz_datos: C:/Users/Administrador/Documents/DATOS/datasets
+nab: C:/Users/Administrador/Documents/DATOS/datasets/nab
+smd: C:/Users/Administrador/Documents/DATOS/datasets/smd
+yahoo: C:/Users/Administrador/Documents/DATOS/datasets/yahoo_s5
+resultados_brutos: C:/Users/Administrador/Documents/DATOS/resultados_brutos
