@@ -34,7 +34,7 @@ hiperparametros:
   n_configuraciones: 12
   copias_validacion_por_tipo_y_serie: 5
   isolation_forest: {n_estimators: [100, 300], max_samples: [128, 256]}
-  extended_isolation_forest: {ndim: [2, 4], ntrees: [100, 300]}
+  extended_isolation_forest: {ndim: [2, 4], ntrees: [100, 300], sample_size: 256}   # sample_size no figura en el capitulo 4: se fija como en IF
   knn: {k: [5, 10, 20, 50]}
   lof: {k: [10, 20, 50, 100], novelty: true}
   ocsvm: {nu: [0.01, 0.05], gamma: [gamma0_div_10, gamma0]}
@@ -46,6 +46,10 @@ hiperparametros:
     fraccion_parada_temprana: 0.10   # 10 % final del entrenamiento, sin etiquetas
     paciencia: 10
     max_epocas: 100
+    batch: 256            # detalles de implementacion no fijados en el capitulo 4
+    activacion: relu
+    optimizador: adam
+    perdida: mse
   limites: {max_ventanas_referencia_knn_lof: 20000, max_ventanas_ocsvm: 10000}
 
 anomalias_sinteticas:
