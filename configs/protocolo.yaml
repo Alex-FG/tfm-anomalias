@@ -74,6 +74,7 @@ clasificacion_real:               # Tabla 8 del capítulo 4
   kappa_minimo: 0.6                # estrictamente superior (kappa > 0,6)
   fraccion_revision_manual: 0.30
   minimo_revision_manual: 30
+  semilla_muestra: 20260107
 
 estadistica:
   alfa: 0.05
