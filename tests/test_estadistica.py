@@ -58,3 +58,15 @@ def test_remuestreo_de_series_contiene_a_la_media():
     v = np.random.default_rng(2).normal(10, 2, size=60)
     lo, hi = remuestreo_series(v, 500)
     assert lo < v.mean() < hi and hi - lo < 2.5
+
+
+def test_matriz_spearman_y_grupos():
+    from tfm.estadistica import grupos_correlacionados, matriz_spearman
+    t = np.arange(200, dtype=float)
+    r = np.random.default_rng(0).normal(size=(2, 200))
+    X = np.vstack([t, t ** 2, -t, r[0], np.ones(200)])
+    rho = matriz_spearman(X)
+    assert rho[0, 1] == pytest.approx(1.0) and rho[0, 2] == pytest.approx(-1.0) and abs(rho[0, 3]) < 0.3
+    assert np.isnan(rho[4, 0])
+    g = grupos_correlacionados(rho, 0.8)
+    assert g[0] == g[1] == g[2] and g[3] != g[0] and g[4] != g[0]

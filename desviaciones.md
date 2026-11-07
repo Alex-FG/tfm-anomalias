@@ -23,7 +23,7 @@ Cambios posteriores a la congelación del protocolo (etiqueta `protocolo-v1`): n
 - En NAB y A1 las muestras en alerta también superan el presupuesto (12 al 26 %).
 - La línea base supera el presupuesto de falsas alertas por día en prueba (NAB 0,65; SMD 1,35).
 - La memoria de los ajustes de menos de 10 ms no es fiable.
-- La correlación de Spearman entre series no se puede calcular en Yahoo (la marca de tiempo es un contador sin calendario); pendiente en NAB y SMD (D20).
+- La correlación de Spearman entre series no se puede calcular en Yahoo (la marca de tiempo es un contador sin calendario); se calcula en NAB (por fecha, sobre el tramo de entrenamiento compartido) y en SMD (media de las 38 métricas) con `scripts/12_correlacion_series.py` (D20).
 - La selección de ventana tiende al máximo de la rejilla en NAB, A1, A3 y A4, posiblemente por las etiquetas de validación con margen w_eval.
 - La clasificación manual la hizo un único evaluador.
 

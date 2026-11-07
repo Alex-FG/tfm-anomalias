@@ -79,3 +79,30 @@ def remuestreo_series(valores_por_serie: np.ndarray, replicas: int = 1000, semil
     r = np.random.default_rng(semilla)
     medias = [v[r.integers(0, len(v), len(v))].mean() for _ in range(replicas)]
     return (float(np.percentile(medias, 2.5)), float(np.percentile(medias, 97.5)))
+
+
+def matriz_spearman(X) -> np.ndarray:
+    """Correlacion de Spearman entre las filas de X (series, tiempo); NaN si alguna fila es constante."""
+    X = np.asarray(X, dtype=float)
+    R = np.apply_along_axis(stats.rankdata, 1, X)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.corrcoef(R)
+
+
+def grupos_correlacionados(rho, umbral: float = 0.8) -> list:
+    """Componentes conexas del grafo de pares con |rho| >= umbral; devuelve el grupo de cada serie."""
+    rho = np.asarray(rho, dtype=float)
+    n = len(rho)
+    padre = list(range(n))
+
+    def raiz(i):
+        while padre[i] != i:
+            padre[i] = padre[padre[i]]
+            i = padre[i]
+        return i
+
+    for i in range(n):
+        for j in range(i + 1, n):
+            if np.isfinite(rho[i, j]) and abs(rho[i, j]) >= umbral:
+                padre[raiz(j)] = raiz(i)
+    return [raiz(i) for i in range(n)]
