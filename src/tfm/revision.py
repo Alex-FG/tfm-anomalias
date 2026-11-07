@@ -53,3 +53,30 @@ def escala_landis_koch(k: float) -> str:
         if k <= limite:
             return nombre
     return "casi perfecto"
+
+
+def reconstruir_muestra(cfg_clasificacion: dict, dir_clasificacion, dir_revision):
+    """Reconstruye que segmento es cada ID de la revision manual (misma semilla que scripts/04).
+
+    Devuelve un DataFrame con la fila del segmento, el tipo automatico de dir_clasificacion
+    (columna `tipo`), el tipo manual y el tipo automatico original de la clave (`tipo_auto`).
+    Comprueba que conjunto y serie coinciden con la clave.
+    """
+    from pathlib import Path
+
+    import pandas as pd
+
+    dir_clasificacion, dir_revision = Path(dir_clasificacion), Path(dir_revision)
+    todo = pd.concat([pd.read_csv(dir_clasificacion / "smd.csv"), pd.read_csv(dir_clasificacion / "yahoo_A1.csv")],
+                     ignore_index=True)
+    c = cfg_clasificacion
+    el = muestra_revision(len(todo), c["fraccion_revision_manual"], c["minimo_revision_manual"], c["semilla_muestra"])
+    orden = np.random.default_rng(c["semilla_muestra"] + 1).permutation(len(el))
+    m = todo.iloc[[el[i] for i in orden]].reset_index(drop=True)
+    m["id"] = np.arange(1, len(m) + 1)
+    m = m.merge(pd.read_csv(dir_revision / "hoja_revision.csv"), on="id")
+    clave = pd.read_csv(dir_revision / "clave_automatica_NO_ABRIR_hasta_terminar.csv")
+    m = m.merge(clave[["id", "tipo_auto", "serie", "conjunto"]], on="id", suffixes=("", "_clave"))
+    if not ((m["serie"] == m["serie_clave"]).all() and (m["conjunto"] == m["conjunto_clave"]).all()):
+        raise ValueError("la muestra reconstruida no coincide con la clave")
+    return m.drop(columns=["serie_clave", "conjunto_clave"])

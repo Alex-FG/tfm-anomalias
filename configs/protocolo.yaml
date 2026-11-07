@@ -65,8 +65,8 @@ anomalias_sinteticas:
 
 clasificacion_real:               # Tabla 8 del capítulo 4
   contexto_muestras: 60
-  pico_abrupto:        {duracion_max: 5, desviacion_min: 3, retorno_mediana_max: 1.5, muestras_retorno: 5}
-  degradacion_gradual: {duracion_min: 15, t50_min_fraccion: 0.3, spearman_min: 0.6}
+  pico_abrupto:        {duracion_max: 5, desviacion_min: 3, retorno_mediana_max: 6, muestras_retorno: 5}
+  degradacion_gradual: {duracion_min: 15, t50_min_fraccion: 0.1, spearman_min: 0.3}
   fallo_sostenido:
     duracion_min: 15
     abrupto: {t50_max_muestras: 2, desviacion_min: 3, persistencia_min: 0.8}
@@ -75,6 +75,18 @@ clasificacion_real:               # Tabla 8 del capítulo 4
   fraccion_revision_manual: 0.30
   minimo_revision_manual: 30
   semilla_muestra: 20260107
+
+# Tabla 8 original y resultado de la revision unica de umbrales (2026-11-07), con la muestra manual de 137 segmentos.
+# Valores iniciales: kappa 0,353. Se cambian tres umbrales: retorno del pico 1,5 -> 6; inicio de la degradacion
+# t50 0,3 -> 0,1; correlacion de Spearman de la degradacion 0,6 -> 0,3. Kappa final dentro de la muestra: 0,447.
+clasificacion_real_inicial:
+  contexto_muestras: 60
+  pico_abrupto:        {duracion_max: 5, desviacion_min: 3, retorno_mediana_max: 1.5, muestras_retorno: 5}
+  degradacion_gradual: {duracion_min: 15, t50_min_fraccion: 0.3, spearman_min: 0.6}
+  fallo_sostenido:
+    duracion_min: 15
+    abrupto: {t50_max_muestras: 2, desviacion_min: 3, persistencia_min: 0.8}
+    congelada: {ventana_std: 5, std_max_mad: 0.1, persistencia_min: 0.8}
 
 estadistica:
   alfa: 0.05

@@ -19,28 +19,19 @@ from sklearn.metrics import cohen_kappa_score
 from tfm.clasificacion import clasificar_segmento, desviaciones
 from tfm.config import RAIZ, cargar_rutas, cargar_yaml
 from tfm.datos import cargar_smd, cargar_yahoo
-from tfm.revision import CATEGORIAS, muestra_revision
+from tfm.revision import CATEGORIAS, reconstruir_muestra
 
 CFG = cargar_yaml("protocolo.yaml")
+CFG_INICIAL = {**CFG, "clasificacion_real": {**CFG["clasificacion_real"], **CFG["clasificacion_real_inicial"]}}
 DATOS = cargar_yaml("datos.yaml")
 RUTAS = cargar_rutas()
 
 
-def reconstruir_muestra() -> pd.DataFrame:
-    """Reconstruye que segmento es cada ID con la misma semilla que 04_clasificar_reales.py."""
-    c = CFG["clasificacion_real"]
-    smd = pd.read_csv(RAIZ / "results" / "clasificacion" / "smd.csv")
-    a1 = pd.read_csv(RAIZ / "results" / "clasificacion" / "yahoo_A1.csv")
-    todo = pd.concat([smd, a1], ignore_index=True)
-    el = muestra_revision(len(todo), c["fraccion_revision_manual"], c["minimo_revision_manual"], c["semilla_muestra"])
-    orden = np.random.default_rng(c["semilla_muestra"] + 1).permutation(len(el))
-    m = todo.iloc[[el[i] for i in orden]].reset_index(drop=True)
-    m["id"] = np.arange(1, len(m) + 1)
-    carpeta = Path(RUTAS["resultados_brutos"]) / "revision_manual"
-    m = m.merge(pd.read_csv(carpeta / "hoja_revision.csv"), on="id")
-    clave = pd.read_csv(carpeta / "clave_automatica_NO_ABRIR_hasta_terminar.csv")
-    k = m.merge(clave[["id", "tipo_auto", "serie"]], on="id", suffixes=("", "_clave"))
-    assert (k["tipo"] == k["tipo_auto"]).all() and (k["serie"] == k["serie_clave"]).all(), "no coincide con la clave"
+def reconstruir() -> pd.DataFrame:
+    """Muestra con la clasificacion inicial (Tabla 8 original), verificada contra la clave."""
+    m = reconstruir_muestra(CFG["clasificacion_real"], RAIZ / "results" / "clasificacion" / "inicial",
+                            Path(RUTAS["resultados_brutos"]) / "revision_manual")
+    assert (m["tipo"] == m["tipo_auto"]).all(), "la clasificacion inicial no coincide con la clave"
     return m
 
 
@@ -63,7 +54,7 @@ def cargar_series(m: pd.DataFrame) -> list:
 
 
 def variante(dm, rm, tf, sp, tm) -> dict:
-    k = copy.deepcopy(CFG)
+    k = copy.deepcopy(CFG_INICIAL)
     t = k["clasificacion_real"]
     t["pico_abrupto"]["duracion_max"] = dm
     t["pico_abrupto"]["retorno_mediana_max"] = rm
@@ -74,7 +65,7 @@ def variante(dm, rm, tf, sp, tm) -> dict:
 
 
 def main() -> None:
-    m = reconstruir_muestra()
+    m = reconstruir()
     filas = cargar_series(m)
 
     def kappa(cfg2, sub):
@@ -83,7 +74,7 @@ def main() -> None:
         return cohen_kappa_score([x[2] for x in f], auto, labels=CATEGORIAS)
 
     print("Muestra reconstruida y verificada contra la clave:", len(filas), "segmentos")
-    print("kappa con la Tabla 8 original:", round(kappa(CFG, lambda x: True), 3))
+    print("kappa con la Tabla 8 original:", round(kappa(CFG_INICIAL, lambda x: True), 3), "| con los umbrales revisados:", round(kappa(CFG, lambda x: True), 3))
 
     fallos = {"L > 5": 0, "D < 3": 0, "retorno": 0}
     n = 0
@@ -111,7 +102,7 @@ def main() -> None:
     for tr, te in (("SMD", "A1"), ("A1", "SMD")):
         k_tr, p = mejor(lambda x: x[1] == tr)
         print(f"ajustada con {tr}: kappa {k_tr:.3f} -> evaluada en {te}: {kappa(variante(*p), lambda x: x[1] == te):.3f}"
-              f" (Tabla 8 original en {te}: {kappa(CFG, lambda x: x[1] == te):.3f})  {dict(zip(nombres, p))}")
+              f" (Tabla 8 original en {te}: {kappa(CFG_INICIAL, lambda x: x[1] == te):.3f}; umbrales revisados: {kappa(CFG, lambda x: x[1] == te):.3f})  {dict(zip(nombres, p))}")
 
 
 if __name__ == "__main__":
