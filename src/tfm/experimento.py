@@ -174,3 +174,12 @@ def evaluar_configuracion(serie: Serie, xs, metodo: str, params: dict, copias: l
     t_copias = time.perf_counter() - t
     return {"tau": tau, "ap": aps, "prevalencia": prevs, "t_ajuste": t_ajuste, "t_puntuar_val": t_val, "t_copias": t_copias,
             "n_ventanas_entren": (serie.tr[1] - serie.tr[0]) if w == 1 else (serie.tr[1] - serie.tr[0] - w + 1)}
+
+
+def series_de(conjunto: str, rutas: dict, cfg: dict, datos: dict):
+    """Generador de series de un conjunto: NAB, A1, A3, A4 o SMD."""
+    if conjunto == "NAB":
+        return series_nab(rutas, cfg)
+    if conjunto == "SMD":
+        return series_smd(rutas, cfg)
+    return series_yahoo(rutas, cfg, datos, conjunto)

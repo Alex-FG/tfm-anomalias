@@ -93,6 +93,10 @@ def main() -> None:
     elegidos = [elegidos[i] for i in orden]
     carpeta = Path(rutas["resultados_brutos"]) / "revision_manual"
     carpeta.mkdir(parents=True, exist_ok=True)
+    if (carpeta / "hoja_revision.csv").exists():
+        # protege la revision manual ya hecha: no se regenera la muestra, las hojas ni la clave
+        print("\nYa existe una revision manual en", carpeta, "- no se sobrescribe. Borra la carpeta para regenerarla.")
+        return
     items = [{"id": k + 1, "x": todo[i][1][0], "a": todo[i][1][1], "b": todo[i][1][2]} for k, i in enumerate(elegidos)]
     for h in range(0, len(items), POR_HOJA):
         hoja_de_contacto(items[h:h + POR_HOJA], carpeta / f"hoja_{h // POR_HOJA + 1:02d}.png")

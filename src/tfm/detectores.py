@@ -147,7 +147,8 @@ class AutoencoderDet:
         return self
 
     def puntuar(self, W):
-        R = self.m_.predict(W, batch_size=1024, verbose=0)
+        # llamada directa por bloques: evita el reentrenamiento del grafo (retracing) de predict con formas distintas
+        R = np.vstack([self.m_(W[i:i + 4096], training=False).numpy() for i in range(0, len(W), 4096)])
         return ((W - R) ** 2).mean(axis=1)
 
 
