@@ -1,0 +1,377 @@
+{
+ "NAB": {
+  "autoencoder": {
+   "config": 11,
+   "params": {
+    "dim_latente": 16,
+    "tasa_aprendizaje": 0.0001,
+    "w": 64
+   },
+   "ap_medio": 0.49299567601683275,
+   "n_series": 19
+  },
+  "extended_isolation_forest": {
+   "config": 11,
+   "params": {
+    "ndim": 4,
+    "ntrees": 300,
+    "w": 64
+   },
+   "ap_medio": 0.4977672408214613,
+   "n_series": 19
+  },
+  "isolation_forest": {
+   "config": 11,
+   "params": {
+    "n_estimators": 300,
+    "max_samples": 256,
+    "w": 64
+   },
+   "ap_medio": 0.45811473111905493,
+   "n_series": 19
+  },
+  "knn": {
+   "config": 8,
+   "params": {
+    "k": 5,
+    "w": 64
+   },
+   "ap_medio": 0.4852753103099456,
+   "n_series": 19
+  },
+  "linea_base": {
+   "config": 0,
+   "params": {},
+   "ap_medio": 0.3815669345482615,
+   "n_series": 19
+  },
+  "lof": {
+   "config": 11,
+   "params": {
+    "k": 100,
+    "w": 64
+   },
+   "ap_medio": 0.4938364735363402,
+   "n_series": 19
+  },
+  "ocsvm": {
+   "config": 9,
+   "params": {
+    "nu": 0.01,
+    "gamma": "gamma0",
+    "w": 64
+   },
+   "ap_medio": 0.4975163077612596,
+   "n_series": 19
+  },
+  "pca": {
+   "config": 8,
+   "params": {
+    "varianza_retenida": 0.5,
+    "w": 64
+   },
+   "ap_medio": 0.4522164485226617,
+   "n_series": 19
+  }
+ },
+ "A1": {
+  "autoencoder": {
+   "config": 10,
+   "params": {
+    "dim_latente": 16,
+    "tasa_aprendizaje": 0.001,
+    "w": 32
+   },
+   "ap_medio": 0.8069785038931144,
+   "n_series": 67
+  },
+  "extended_isolation_forest": {
+   "config": 11,
+   "params": {
+    "ndim": 4,
+    "ntrees": 300,
+    "w": 32
+   },
+   "ap_medio": 0.7505505655565787,
+   "n_series": 67
+  },
+  "isolation_forest": {
+   "config": 11,
+   "params": {
+    "n_estimators": 300,
+    "max_samples": 256,
+    "w": 32
+   },
+   "ap_medio": 0.6642800627887754,
+   "n_series": 67
+  },
+  "knn": {
+   "config": 8,
+   "params": {
+    "k": 5,
+    "w": 32
+   },
+   "ap_medio": 0.8183061244146081,
+   "n_series": 67
+  },
+  "linea_base": {
+   "config": 0,
+   "params": {},
+   "ap_medio": 0.5906232762318282,
+   "n_series": 67
+  },
+  "lof": {
+   "config": 8,
+   "params": {
+    "k": 10,
+    "w": 32
+   },
+   "ap_medio": 0.8169033398777164,
+   "n_series": 67
+  },
+  "ocsvm": {
+   "config": 11,
+   "params": {
+    "nu": 0.05,
+    "gamma": "gamma0",
+    "w": 32
+   },
+   "ap_medio": 0.7807486377046613,
+   "n_series": 67
+  },
+  "pca": {
+   "config": 8,
+   "params": {
+    "varianza_retenida": 0.5,
+    "w": 32
+   },
+   "ap_medio": 0.7645862737489523,
+   "n_series": 67
+  }
+ },
+ "A3": {
+  "autoencoder": {
+   "config": 10,
+   "params": {
+    "dim_latente": 16,
+    "tasa_aprendizaje": 0.001,
+    "w": 32
+   },
+   "ap_medio": 0.9241325115278487,
+   "n_series": 100
+  },
+  "extended_isolation_forest": {
+   "config": 11,
+   "params": {
+    "ndim": 4,
+    "ntrees": 300,
+    "w": 32
+   },
+   "ap_medio": 0.6850749518517244,
+   "n_series": 100
+  },
+  "isolation_forest": {
+   "config": 11,
+   "params": {
+    "n_estimators": 300,
+    "max_samples": 256,
+    "w": 32
+   },
+   "ap_medio": 0.620038974988836,
+   "n_series": 100
+  },
+  "knn": {
+   "config": 8,
+   "params": {
+    "k": 5,
+    "w": 32
+   },
+   "ap_medio": 0.7987349436758642,
+   "n_series": 100
+  },
+  "linea_base": {
+   "config": 0,
+   "params": {},
+   "ap_medio": 0.5670465473544547,
+   "n_series": 100
+  },
+  "lof": {
+   "config": 8,
+   "params": {
+    "k": 10,
+    "w": 32
+   },
+   "ap_medio": 0.8061932235306984,
+   "n_series": 100
+  },
+  "ocsvm": {
+   "config": 9,
+   "params": {
+    "nu": 0.01,
+    "gamma": "gamma0",
+    "w": 32
+   },
+   "ap_medio": 0.7567935387728624,
+   "n_series": 100
+  },
+  "pca": {
+   "config": 10,
+   "params": {
+    "varianza_retenida": 0.9,
+    "w": 32
+   },
+   "ap_medio": 0.8945546358840226,
+   "n_series": 100
+  }
+ },
+ "A4": {
+  "autoencoder": {
+   "config": 10,
+   "params": {
+    "dim_latente": 16,
+    "tasa_aprendizaje": 0.001,
+    "w": 32
+   },
+   "ap_medio": 0.8921273406591967,
+   "n_series": 100
+  },
+  "extended_isolation_forest": {
+   "config": 11,
+   "params": {
+    "ndim": 4,
+    "ntrees": 300,
+    "w": 32
+   },
+   "ap_medio": 0.7131353932827948,
+   "n_series": 100
+  },
+  "isolation_forest": {
+   "config": 11,
+   "params": {
+    "n_estimators": 300,
+    "max_samples": 256,
+    "w": 32
+   },
+   "ap_medio": 0.6430350625735872,
+   "n_series": 100
+  },
+  "knn": {
+   "config": 8,
+   "params": {
+    "k": 5,
+    "w": 32
+   },
+   "ap_medio": 0.8402856275066303,
+   "n_series": 100
+  },
+  "linea_base": {
+   "config": 0,
+   "params": {},
+   "ap_medio": 0.5837943528544208,
+   "n_series": 100
+  },
+  "lof": {
+   "config": 8,
+   "params": {
+    "k": 10,
+    "w": 32
+   },
+   "ap_medio": 0.8284208915393974,
+   "n_series": 100
+  },
+  "ocsvm": {
+   "config": 9,
+   "params": {
+    "nu": 0.01,
+    "gamma": "gamma0",
+    "w": 32
+   },
+   "ap_medio": 0.7888244413024917,
+   "n_series": 100
+  },
+  "pca": {
+   "config": 10,
+   "params": {
+    "varianza_retenida": 0.9,
+    "w": 32
+   },
+   "ap_medio": 0.8762837638010136,
+   "n_series": 100
+  }
+ },
+ "SMD": {
+  "autoencoder": {
+   "config": 2,
+   "params": {
+    "dim_latente": 16,
+    "tasa_aprendizaje": 0.001,
+    "w": 8
+   },
+   "ap_medio": 0.07361099171346618,
+   "n_series": 28
+  },
+  "extended_isolation_forest": {
+   "config": 11,
+   "params": {
+    "ndim": 4,
+    "ntrees": 300,
+    "w": 32
+   },
+   "ap_medio": 0.06445633614221227,
+   "n_series": 28
+  },
+  "isolation_forest": {
+   "config": 11,
+   "params": {
+    "n_estimators": 300,
+    "max_samples": 256,
+    "w": 32
+   },
+   "ap_medio": 0.05323335260085031,
+   "n_series": 28
+  },
+  "knn": {
+   "config": 8,
+   "params": {
+    "k": 5,
+    "w": 32
+   },
+   "ap_medio": 0.05703785447006766,
+   "n_series": 28
+  },
+  "linea_base": {
+   "config": 0,
+   "params": {},
+   "ap_medio": 0.061375465054767445,
+   "n_series": 28
+  },
+  "lof": {
+   "config": 0,
+   "params": {
+    "k": 10,
+    "w": 8
+   },
+   "ap_medio": 0.09018521548679996,
+   "n_series": 28
+  },
+  "ocsvm": {
+   "config": 9,
+   "params": {
+    "nu": 0.01,
+    "gamma": "gamma0",
+    "w": 32
+   },
+   "ap_medio": 0.0521438352347483,
+   "n_series": 28
+  },
+  "pca": {
+   "config": 11,
+   "params": {
+    "varianza_retenida": 0.99,
+    "w": 32
+   },
+   "ap_medio": 0.1159675902725279,
+   "n_series": 28
+  }
+ }
+}
