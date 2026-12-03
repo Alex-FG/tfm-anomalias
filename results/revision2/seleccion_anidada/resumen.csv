@@ -1,0 +1,6 @@
+conjunto,elecciones,distintas,metodos_con_cambios,dif_ap_eval_media
+NAB,35,4,autoencoder;isolation_forest;ocsvm,0.004014003004325934
+A1,35,0,,0.0
+A3,35,0,,0.0
+A4,35,0,,0.0
+SMD,35,2,knn;ocsvm,0.0005870390365407084
