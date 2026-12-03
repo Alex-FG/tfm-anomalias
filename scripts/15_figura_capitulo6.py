@@ -1,11 +1,16 @@
 """Figura del capitulo 6: frente de Pareto entre deteccion e inferencia en el perfil de deteccion general.
 
-Lee results/resumen/resumen_metodos.csv, results/marco/limites.csv y results/marco/tabla.csv, y escribe
-reports/figuras/fig_pareto.png. Solo usa estadisticas agregadas.
+Lee results/resumen/resumen_metodos.csv, results/marco/limites.csv y la tabla de recomendaciones, y escribe
+reports/figuras/fig_pareto.png. Solo usa estadisticas agregadas. Por defecto marca la recomendacion de la primera
+version de la regla (results/marco/tabla.csv); la figura de la memoria usa la regla definitiva.
 
 Uso:
     python scripts/15_figura_capitulo6.py
+    python scripts/15_figura_capitulo6.py --tabla results/revision2/marco/tabla.csv --salida reports/figuras/fig_pareto_regla_definitiva.png
 """
+import argparse
+from pathlib import Path
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -37,9 +42,13 @@ def repartir(puntos, separacion):
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tabla", default=str(RAIZ / "results" / "marco" / "tabla.csv"))
+    ap.add_argument("--salida", default=str(RAIZ / "reports" / "figuras" / "fig_pareto.png"))
+    a = ap.parse_args()
     rm = pd.read_csv(RAIZ / "results" / "resumen" / "resumen_metodos.csv")
     li = pd.read_csv(RAIZ / "results" / "marco" / "limites.csv")
-    tb = pd.read_csv(RAIZ / "results" / "marco" / "tabla.csv")
+    tb = pd.read_csv(a.tabla)
     fig, ejes = plt.subplots(3, 2, figsize=(6.1, 6.2))
     ejes = ejes.ravel()
     for ax, (c, nombre) in zip(ejes, CONJ.items()):
@@ -76,10 +85,10 @@ def main() -> None:
                label="Recomendado por la regla\n(detección general, sin restricción)")],
         loc="center left", frameon=False, fontsize=7)
     fig.tight_layout(h_pad=1.2, w_pad=1.2)
-    sal = RAIZ / "reports" / "figuras"
-    sal.mkdir(parents=True, exist_ok=True)
-    fig.savefig(sal / "fig_pareto.png", dpi=220)
-    print("Guardado", sal / "fig_pareto.png")
+    sal = Path(a.salida)
+    sal.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(sal, dpi=220)
+    print("Guardado", sal)
 
 
 if __name__ == "__main__":

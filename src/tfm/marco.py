@@ -32,6 +32,7 @@ class DatosConjunto:
     fa_dia: pd.DataFrame          # falsas alertas por dia
     coste: pd.DataFrame           # indice metodo; columnas por metrica vigilada
     series: list = field(default_factory=list)
+    tiempo_alerta: pd.DataFrame = None   # fraccion de muestras en falsa alerta (solo la usa la regla revisada)
 
 
 def coste_por_metrica(coste: pd.DataFrame) -> pd.DataFrame:
@@ -115,14 +116,19 @@ def particiones(series, n: int, semilla: int) -> list:
     return [([series[i] for i in a], [series[i] for i in b]) for a, b in kf.split(series)]
 
 
-def validar(d: DatosConjunto, limites: dict, n: int = 5, semilla: int = 20260101, margen: float = 0.05):
-    """Validacion cruzada por series. Devuelve una fila por perfil y particion."""
+def validar(d: DatosConjunto, limites: dict, n: int = 5, semilla: int = 20260101, margen: float = 0.05,
+            regla=None):
+    """Validacion cruzada por series. Devuelve una fila por perfil y particion.
+
+    regla: funcion con la firma de aplicar_regla. Por defecto, la regla del protocolo-v1.
+    """
+    regla = regla or aplicar_regla
     filas = []
     for k, (cons, ev) in enumerate(particiones(d.series, n, semilla)):
         for recursos in RECURSOS:
             unico = mejor_unico(d, recursos, cons, limites)
             for tipo in tipos_de(d):
-                r = aplicar_regla(d, tipo, recursos, cons, limites, margen)
+                r = regla(d, tipo, recursos, cons, limites, margen)
                 X = d.metrica[tipo].loc[d.metrica[tipo].index.intersection(ev)].dropna()
                 if X.empty:
                     continue
@@ -166,3 +172,77 @@ def dominados(medias: pd.Series, inferencia: pd.Series, candidatos: list) -> set
                 out.add(a)
                 break
     return out
+
+
+# ---------------------------------------------------------------- regla de decision final (revision 2)
+# Cambios respecto al protocolo-v1, decididos el 2026-11-23 a raiz de la revision del director:
+#   (2) la equivalencia se demuestra con una prueba de no inferioridad con margen, no con la falta de significacion;
+#   (3) se quitan los metodos dominados en deteccion e inferencia antes del desempate;
+#   (4) el desempate usa la fraccion de muestras en falsa alerta en lugar de las falsas alertas por dia.
+# El orden del desempate (anticipacion, alertas, inferencia) y el resto de pasos no cambian.
+
+def no_inferiores(X: pd.DataFrame, mejor: str, candidatos: list, margen: float, alfa: float = ALFA,
+                  replicas: int = 10000, semilla: int = 0) -> tuple:
+    """Metodos no inferiores al mejor con un margen, con remuestreo pareado de series y correccion de Holm.
+
+    Para cada candidato m se contrasta H0: media(X_mejor - X_m) >= margen frente a H1: media < margen. Las replicas
+    remuestrean series completas con reemplazamiento y son las mismas para todos los metodos. El valor p unilateral es
+    (1 + #{media* >= margen}) / (replicas + 1). Con diez series o menos no se hace inferencia y solo queda el mejor.
+    Devuelve (conjunto de no inferiores sin incluir al mejor, DataFrame con diferencia, limite superior y p).
+    """
+    X = X[[m for m in METODOS if m in X.columns]].dropna()
+    otros = [m for m in candidatos if m != mejor]
+    filas = []
+    if len(X) <= MIN_SERIES_INFERENCIA or not otros:
+        for m in otros:
+            filas.append({"metodo": m, "diferencia": float((X[mejor] - X[m]).mean()) if len(X) else np.nan,
+                          "limite_superior": np.nan, "p": np.nan, "p_holm": np.nan, "no_inferior": False})
+        return set(), pd.DataFrame(filas, columns=["metodo", "diferencia", "limite_superior", "p", "p_holm",
+                                                   "no_inferior"])
+    rng = np.random.default_rng(semilla)
+    idx = rng.integers(0, len(X), size=(replicas, len(X)))
+    p_val = {}
+    for m in otros:
+        dif = (X[mejor] - X[m]).to_numpy(dtype=float)
+        medias = dif[idx].mean(axis=1)
+        p_val[m] = (1 + int((medias >= margen).sum())) / (replicas + 1)
+        filas.append({"metodo": m, "diferencia": float(dif.mean()),
+                      "limite_superior": float(np.quantile(medias, 1 - alfa)), "p": p_val[m]})
+    # Holm: se ordenan los p de menor a mayor y se rechaza mientras p_(i) <= alfa / (k - i)
+    orden = sorted(otros, key=lambda m: (p_val[m], METODOS.index(m)))
+    k = len(orden)
+    rechaza, ajustado, previo = {}, {}, 0.0
+    seguir = True
+    for i, m in enumerate(orden):
+        ajustado[m] = min(1.0, max(previo, (k - i) * p_val[m]))
+        previo = ajustado[m]
+        seguir = seguir and p_val[m] <= alfa / (k - i)
+        rechaza[m] = seguir
+    for f in filas:
+        f["p_holm"] = ajustado[f["metodo"]]
+        f["no_inferior"] = bool(rechaza[f["metodo"]])
+    return {m for m in otros if rechaza[m]}, pd.DataFrame(filas)
+
+
+def aplicar_regla_revisada(d: DatosConjunto, tipo: str, recursos: str, series, limites: dict, margen: float = 0.05,
+                           factor: float = 1.0, replicas: int = 10000, semilla: int = 0) -> dict:
+    """Regla revisada: limites, no inferioridad, filtro de Pareto y desempate con el tiempo en falsa alerta."""
+    X = d.metrica[tipo].loc[d.metrica[tipo].index.intersection(series)].dropna()
+    estado = estado_limites(d.coste, limites, factor)
+    factibles = [m for m in METODOS if m in X.columns and (recursos == "sin_restriccion" or estado.loc[m, "cumple"])]
+    medias = X.mean()
+    mejor = max(factibles, key=lambda m: (medias[m], -METODOS.index(m)))
+    noinf, tabla = no_inferiores(X, mejor, factibles, margen, ALFA, replicas, semilla)
+    equivalentes = [m for m in factibles if m == mejor or m in noinf]
+    inferencia = d.coste["inferencia_ms_ventana"]
+    dom = dominados(medias, inferencia, factibles)
+    candidatos = [m for m in equivalentes if m not in dom] or [mejor]
+    idx = d.anticipacion[tipo].index.intersection(series)
+    ant = d.anticipacion[tipo].loc[idx].median()
+    ta = d.tiempo_alerta.loc[d.tiempo_alerta.index.intersection(series)].mean()
+    orden = _orden_desempate(candidatos, ant, ta, inferencia)
+    return {"tipo": tipo, "recursos": recursos, "n_series": len(X), "factibles": factibles, "mejor": mejor,
+            "equivalentes": equivalentes, "candidatos": candidatos, "dominados": sorted(dom),
+            "recomendado": orden[0], "alternativa": orden[1] if len(orden) > 1 else None, "medias": medias,
+            "anticipacion": ant, "tiempo_alerta": ta, "no_inferioridad": tabla,
+            "fa_dia": d.fa_dia.loc[d.fa_dia.index.intersection(series)].mean()}

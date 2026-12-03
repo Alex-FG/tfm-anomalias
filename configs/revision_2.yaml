@@ -1,0 +1,62 @@
+# Analisis posteriores a la congelacion del protocolo, pedidos en la revision del director de la segunda
+# entrega (recibida el 2026-11-23). No modifica protocolo.yaml (etiqueta protocolo-v1): cada analisis lee
+# los resultados del protocolo y escribe en results/revision2/. Las decisiones D21 a D24 estan en
+# desviaciones.md, con fecha, motivo y efecto.
+version: revision-2
+
+# E1. Regla de decision revisada (D21 y D23)
+regla_revisada:
+  margen_no_inferioridad: 0.05     # el mismo margen practico del protocolo-v1
+  sensibilidad_margen: [0.02, 0.10]
+  alfa: 0.05                       # unilateral, con correccion de Holm entre los metodos comparados
+  replicas_remuestreo: 10000       # remuestreo pareado de series completas
+  semilla_remuestreo: 20261123
+  filtro_pareto: true              # deteccion media frente a inferencia por ventana y metrica
+  desempate: [anticipacion, fraccion_falsa_alerta, inferencia]
+
+# E2. Seleccion anidada por particion (mismas particiones que la validacion del marco)
+seleccion_anidada:
+  particiones: 5
+  semilla: 20260101
+
+# E3. Agrupamiento de alertas y duracion de las falsas alertas
+alertas:
+  separaciones_w_eval: [0, 0.5, 1, 2]   # multiplos de w_eval; 0 = solo se unen muestras contiguas
+  reenvio_minutos: 240                  # repeat_interval por defecto de Prometheus Alertmanager (4 h)
+
+# E4. Comprobacion de la seleccion de hiperparametros
+hiperparametros:
+  semilla_modelo: 1                # la de la seleccion original
+  semilla_prueba: 11               # primera semilla de las repeticiones del protocolo
+  # Un paso mas alla del borde de la rejilla, con la ventana elegida. Solo se anaden los valores que
+  # quedan fuera de la rejilla original y en la direccion del borde alcanzado.
+  extension:
+    isolation_forest: {n_estimators: [500], max_samples: [512]}
+    extended_isolation_forest: {ntrees: [500], ndim: [8]}
+    knn: {k: [1, 3]}
+    lof: {k: [5, 200]}
+    ocsvm: {nu: [0.005], gamma: [gamma0_por_10]}
+    pca: {varianza_retenida: [0.25, 0.999]}
+    autoencoder: {dim_latente: [32], tasa_aprendizaje: [1.0e-2, 1.0e-5]}
+
+# E5. Representatividad de las anomalias sinteticas
+sinteticas:
+  semilla_modelo: 11
+  condiciones:                     # factores sobre las mismas anomalias del protocolo (diseno pareado)
+    - {nombre: control,          amplitud: 1.0, duracion: 1.0}
+    - {nombre: amplitud_mitad,   amplitud: 0.5, duracion: 1.0}
+    - {nombre: amplitud_doble,   amplitud: 2.0, duracion: 1.0}
+    - {nombre: duracion_mitad,   amplitud: 1.0, duracion: 0.5}
+
+# E6. Coste en mas series (scripts/11_coste.py con --series y --salida)
+coste_ampliado:
+  series: {NAB: 19, A1: 20, A3: 20, A4: 20, SMD: 28}
+
+# E8. Deriva entre validacion y prueba
+deriva:
+  cuantiles_validacion: [0.005, 0.995]
+
+# E9. Alertas de fondo en las ventanas de las anomalias inyectadas
+fondo:
+  replicas_remuestreo: 1000
+  semilla_remuestreo: 20261202

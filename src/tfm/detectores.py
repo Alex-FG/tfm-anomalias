@@ -92,7 +92,8 @@ class OCSVMDet:
         ref = submuestreo_uniforme(W, self.max_entrenamiento)
         var = ref.var()
         g0 = 1.0 / (ref.shape[1] * var) if var > 0 else 1.0 / ref.shape[1]   # gamma0 = 1 / (m Var(X))
-        g = g0 / 10 if self.gamma == "gamma0_div_10" else g0
+        # gamma0_por_10 solo lo usa la comprobacion de bordes de la revision 2 (scripts/19); no cambia el protocolo-v1
+        g = g0 / 10 if self.gamma == "gamma0_div_10" else (g0 * 10 if self.gamma == "gamma0_por_10" else g0)
         self.m_ = OneClassSVM(kernel="rbf", nu=self.nu, gamma=g).fit(ref)
         return self
 
